@@ -32,6 +32,7 @@ import {
   stopSystemAudio
 } from '../screen-share/system-audio';
 import { checkForUpdatesIfStale } from '../updater/auto-updater';
+import { isOidcCallback } from './is-oidc-callback';
 
 type TPageState = 'loading' | 'loaded' | 'error';
 
@@ -558,7 +559,10 @@ const createServerViews = (
     });
 
     view.webContents.on('will-navigate', (event, url) => {
-      if (isSameOrigin(url, view.webContents.getURL())) {
+      if (
+        isSameOrigin(url, view.webContents.getURL()) ||
+        isOidcCallback(url, server.url)
+      ) {
         return;
       }
 
